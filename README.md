@@ -2,13 +2,17 @@
 
 LearnHarness 0.9.3 的非官方社区外观插件。以暗金线稿、天文边注和行楷标题装饰学习界面，保留正文、公式与代码各自的排版。支持中文和英文界面，完整中文界面需另外安装汉化插件。
 
-[下载 0.9.10 安装包](https://github.com/caibijun233-create/stardust-alchemy/releases/download/v0.9.10/stardust-alchemy-0.9.10.zip) · [发布说明](RELEASE.md)
+[下载 0.9.11 安装包](https://github.com/caibijun233-create/stardust-alchemy/releases/download/v0.9.11/stardust-alchemy-0.9.11.zip) · [发布说明](RELEASE.md)
 
 ## 界面预览
 
-![LearnHarness 首页实机截图，展示飞行剪影、星图边注和暗金侧栏](screenshots/home.png)
+![首页星图预览，展示浑天仪、月相盘、仙后座和小熊座](screenshots/home.png)
 
-上图为 Windows 实机截图。下方两张使用示例内容展示不同学习场景的排版。
+首页四角加入浑天仪、月相盘和两组星座。可在阅读外观中关闭天文边注。以下预览均使用示例数据。
+
+### 知识图谱
+
+![恒星与元素的示例知识图谱，展示暗金环形节点和悬停星芒](screenshots/atlas.png)
 
 ### 教学与练习
 
@@ -20,9 +24,9 @@ LearnHarness 0.9.3 的非官方社区外观插件。以暗金线稿、天文边�
 
 ![以光的折射为例，展示标题、公式、代码块、练习记录、闪卡和笔记的排版](screenshots/reading.png)
 
-## 安装 0.9.10
+## 安装 0.9.11
 
-1. 下载发布附件 stardust-alchemy-0.9.10.zip。无需 Node.js。社区插件可以在本机执行代码，请先核对来源和校验值。
+1. 下载发布附件 stardust-alchemy-0.9.11.zip。无需 Node.js。社区插件可以在本机执行代码，请先核对来源和校验值。
 2. 在 LearnHarness 设置的社区插件页打开已安装插件文件夹，退出应用。
 3. 在该文件夹下新建 stardust-alchemy/dist，将 ZIP 内容解压到 dist。确认 manifest.json 直接位于 dist 下，assets 与它同级。
 4. 启动应用，在社区插件页刷新列表。确认信任插件后允许社区插件并启用「星屑与炼金术」。
@@ -40,5 +44,7 @@ LearnHarness 0.9.3 的非官方社区外观插件。以暗金线稿、天文边�
 ## 从源码构建
 
 在本目录运行 node build.cjs，再运行 python package.py。保留 dist 中随仓库提供的 manifest.json、backend.cjs 和 assets/flight.png。脚本在上一级目录生成 ZIP 及 SHA-256 校验文件。
+
+
 
 

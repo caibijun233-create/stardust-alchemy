@@ -33,10 +33,7 @@ for(const [k,d] of Object.entries(paths)){
  let sel={logo:'a[href="/"].lh-no-drag',book:'[data-testid="new-session"],[data-testid="home-mode-teach"]',flask:'[data-testid="new-session-practice"],[data-testid="home-mode-practice"]',folder:'[data-testid="sidebar-add-folder"]',gear:'[data-testid="settings-entry"]',chain:'[data-testid="open-chain-table"]',import:'[data-testid="import-notes"]'}[k]
  if(sel && !["book","flask","folder","gear"].includes(k))css+='\n.sa093 :is('+sel+')>svg{background:#c5a669!important;mask:'+url(icon)+' center/contain no-repeat!important}.sa093 :is('+sel+')>svg>*{display:none!important}'
 }
-let dial='<g stroke-width=".8"><circle r="100" opacity=".55"/><circle r="82" stroke-dasharray="91 38"/><ellipse rx="113" ry="39" transform="rotate(-28)" opacity=".65"/><path d="M-80 0H80 M0-80V80" opacity=".35"/>'
-for(let j=0;j<120;j++)dial+='<path transform="rotate('+3*j+')" d="M0 -100v'+(j%10?3:10)+'" opacity="'+(j%10?.48:1)+'"/>'
-for(let [x,y,r] of [[0,0,24],[75,-39,8],[-74,39,7],[0,-82,6],[0,82,5]])dial+='<path transform="translate('+x+' '+y+') scale('+r/12+') translate(-12 -12)" fill="#d9ba79" d="'+paths.star+'"/>'
-dial=svg(dial+'</g>','-116 -116 232 232');fs.writeFileSync('dial.svg',dial)
+const dial=svg(require('./celestial.cjs').dial,'-116 -116 232 232');fs.writeFileSync('dial.svg',dial)
 
 
 
@@ -63,3 +60,4 @@ fs.appendFileSync('dist/styles.css',fs.readFileSync('reading.css'))
 fs.appendFileSync('dist/styles.css',fs.readFileSync('study.css'))
 fs.appendFileSync('dist/styles.css',fs.readFileSync('polish.css'))
 fs.appendFileSync('dist/styles.css',fs.readFileSync('lettering.css'))
+

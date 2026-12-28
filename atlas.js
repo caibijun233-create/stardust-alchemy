@@ -2,8 +2,8 @@
 // Scope all overrides to the home graph instance. Never patch a prototype.
 function constellation(canvas){
  const c=canvas.getContext('2d')
- if(!c || ['stroke','fill','clearRect','createRadialGradient'].some(k=>Object.hasOwn(c,k)))return ()=>{}
- const {stroke,fill,clearRect,createRadialGradient}=c
+ if(!c || ['stroke','fill','clearRect','createRadialGradient','drawImage','fillText'].some(k=>Object.hasOwn(c,k)))return ()=>{}
+ const {stroke,fill,clearRect,createRadialGradient,drawImage,fillText}=c
  let phase='',hover=null
  function paint(fn){
   c.save()
@@ -14,11 +14,30 @@ function constellation(canvas){
    phase='start';hover=null
    return clearRect.apply(c,args)
   },
+  drawImage(image,...args){
+   if(phase!=='start'||args.length!==4||!(image instanceof HTMLCanvasElement))return drawImage.apply(c,arguments)
+   return paint(()=>{
+    c.globalAlpha*=.115
+
+    drawImage.call(c,image,...args)
+   })
+  },
+  fillText(label,...args){
+   if(phase!=='labels'||c.textAlign!=='center')return fillText.apply(c,arguments)
+   return paint(()=>{
+    const cluster=c.textBaseline==='middle'
+    c.lineWidth=(cluster?3:2.5)*devicePixelRatio/(Math.abs(c.getTransform().a)||1)
+    c.lineJoin='round';c.strokeStyle='#19191af0'
+    c.strokeText(label,...args)
+    c.fillStyle=cluster?'#e6cc96':'#dfd8c9'
+    fillText.call(c,label,...args)
+   })
+  },
   stroke(path,...args){
    if(phase!=='start'||!(path instanceof Path2D)||c.lineCap!=='round')return stroke.call(c,...arguments)
    phase='heads'
    return paint(()=>{
-    c.strokeStyle='#aa9266';c.globalAlpha*=.73
+    c.strokeStyle='#bc9d6a';c.globalAlpha*=.78
     c.lineWidth*=.85
     stroke.call(c,path,...args)
    })
@@ -37,11 +56,18 @@ function constellation(canvas){
      phase='labels'
      return paint(()=>{
       const scale=Math.abs(c.getTransform().a)||1
-      c.strokeStyle='rgba(197,166,106,.32)'
-      c.lineWidth=2.6*devicePixelRatio/scale
-      stroke.call(c,path)
-      c.fillStyle='#ecd49c'
+      const px=devicePixelRatio/scale
+      c.fillStyle='#f4d899'
       fill.call(c,path,...args)
+      c.save()
+      c.clip(path)
+      c.strokeStyle='#27211c';c.lineWidth=5.6*px
+      stroke.call(c,path)
+      c.restore()
+      c.strokeStyle='#d3af6e';c.lineWidth=1.05*px
+      stroke.call(c,path)
+      c.strokeStyle='rgba(201,166,102,.15)';c.lineWidth=3.6*px
+      stroke.call(c,path)
      })
     }
    }
@@ -78,4 +104,5 @@ function constellation(canvas){
   canvas.classList.remove('sa-atlas')
  }
 }
+
 

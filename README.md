@@ -4,7 +4,21 @@ LearnHarness 0.9.3 的非官方社区外观插件。以暗金线稿、天文边�
 
 [下载 0.9.10 安装包](https://github.com/caibijun233-create/stardust-alchemy/releases/download/v0.9.10/stardust-alchemy-0.9.10.zip) · [发布说明](RELEASE.md)
 
-![教学与练习插画](pair.png)
+## 界面预览
+
+![LearnHarness 首页实机截图，展示飞行剪影、星图边注和暗金侧栏](screenshots/home.png)
+
+上图为 Windows 实机截图。下方两张使用示例内容展示不同学习场景的排版。
+
+### 教学与练习
+
+左侧是教学会话的书卷，右侧是练习会话的炼金瓶。启用动画时，书页会轻动，药滴会落入瓶口。
+
+![新建教学会话和练习会话并排预览](screenshots/sessions.png)
+
+### 正文、闪卡与会话笔记
+
+![以光的折射为例，展示标题、公式、代码块、练习记录、闪卡和笔记的排版](screenshots/reading.png)
 
 ## 安装 0.9.10
 
@@ -26,4 +40,5 @@ LearnHarness 0.9.3 的非官方社区外观插件。以暗金线稿、天文边�
 ## 从源码构建
 
 在本目录运行 node build.cjs，再运行 python package.py。保留 dist 中随仓库提供的 manifest.json、backend.cjs 和 assets/flight.png。脚本在上一级目录生成 ZIP 及 SHA-256 校验文件。
+
 

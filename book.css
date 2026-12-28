@@ -1,0 +1,43 @@
+.sa093[data-sa-hand=false]{
+ --sa-brush:var(--sa-ui);--sa-pen:var(--sa-ui)
+}
+.sa093[data-sa-hand=false] :is([data-transcript-row],.lh-session-notes,.fc-root,[role=dialog],[role=alertdialog]){--sa-song:var(--sa-ui)}
+.sa093[data-sa-hand=false] .sidebar-motion .lh-lights-gutter a[href="/"].lh-no-drag::after{font:14px/1.5 var(--sa-ui)}
+.sa093[data-sa-focus=true]:has([data-transcript-row]) .sidebar-motion:not(:hover,:focus-within){
+ opacity:.34
+}
+.sa093[data-sa-focus=true]:has([data-transcript-row]) [data-page-frame]{background:var(--sa-sheet,#18191a)}
+@media(hover:none){.sa093[data-sa-focus=true]:has([data-transcript-row]) .sidebar-motion:not(:hover,:focus-within){opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .sa093[data-sa-focus=true] .sidebar-motion{transition:opacity .2s}
+}
+.sa093 #sa-reading{overscroll-behavior:contain;scrollbar-gutter:stable}
+.sa093 #sa-reading .sa-option{margin:9px 0;justify-content:flex-start}
+.sa093 #sa-reading select{
+ margin-left:auto;min-width:92px;padding:4px 7px;border-radius:5px;
+ background:#242220;color:#e3d2b1;border:1px solid #63563e;font:inherit
+}
+.sa093 #sa-reading :is(input,select,button):focus-visible{outline:1px solid #dbbb7c;outline-offset:2px}
+.sa093 #sa-reading footer{margin-top:12px}
+.sa093[data-sa-motion=soft] .sa-flight i{filter:opacity(.5)}
+.sa093[data-sa-motion=off] :is(.sa-flight i,.sa-crown){animation:none}
+.sa093 .sa-crown{
+ position:absolute;pointer-events:none;aspect-ratio:1;translate:-50% -50%;
+ background:repeating-conic-gradient(#e4c280b0 0 3deg,transparent 3deg 30deg);
+ mask:radial-gradient(closest-side,transparent 77%,black 80% 96%,transparent 100%);
+}
+.sa093 .sa-crown[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .sa093:not([data-sa-motion=off]) .sa-crown{animation:sa-compass 36s linear infinite}
+ .sa093[data-sa-motion=soft] .sa-crown{animation-duration:65s}
+}
+@keyframes sa-compass{to{transform:rotate(360deg)}}
+.sa093 #sa-reading button{background:transparent;border:1px solid transparent;border-radius:5px}
+.sa093 #sa-reading button[data-look]{border-color:#534834;color:#cdc4b3}
+.sa093 #sa-reading button[aria-pressed=true]{background:#382f22;border-color:#b1935c;color:#f1cc83}
+.sa093 #sa-reading button:hover{background:#393024}
+.sa093 #sa-reading .sa-dismiss{font:19px/1 var(--sa-ui);padding:3px 7px}
+.sa093 #sa-reading .sa-tools{display:flex;flex-wrap:wrap;gap:6px}
+.sa093 #sa-reading .sa-tools button{border-color:#554833}
+.sa093 #sa-reading footer button{color:#ceba92}
+.sa093 #sa-reading input[type=checkbox]{margin:0}

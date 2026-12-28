@@ -42,7 +42,7 @@ export function activate(ctx){
     for(let i=0;i<data.length;i+=48000)await ctx.call('partArt',data.slice(i,i+48000))
     await ctx.call('finishArt',null)
     if(!alive)return
-    art=data;hidden=false
+    art=data;hidden=false;view.useCustom()
     if(current===box)render()
     else {cleanup();current=null;refresh()}
    }catch{add.textContent='未保存，点击重试'}finally{add.disabled=false}
@@ -58,8 +58,14 @@ export function activate(ctx){
  })
  obs.observe(document.body,{childList:true,subtree:true})
  obs.observe(root,{attributes:true,attributeFilter:['lang','data-lh-zh-pack']});refresh()
- ctx.call('getArt',null).then(v=>{if(alive&&v&&!rev){art=v;cleanup();current=null;refresh()}}).catch(()=>{})
- ctx.cleanup(()=>{alive=false;view.dispose();unmark();undoLanguage();obs.disconnect();cancelAnimationFrame(frame);release();cleanup();root.classList.remove('sa093')})
+ const loadArt=()=>{
+  const request=++rev
+  ctx.call('getArt',root.dataset.saOriginal==='true').then(v=>{
+   if(alive&&v&&rev===request){art=v;cleanup();current=null;refresh()}
+  }).catch(()=>{})
+ }
+ document.addEventListener('sa-original',loadArt);loadArt()
+ ctx.cleanup(()=>{alive=false;document.removeEventListener('sa-original',loadArt);view.dispose();unmark();undoLanguage();obs.disconnect();cancelAnimationFrame(frame);release();cleanup();root.classList.remove('sa093')})
 }
 
 // LearnHarness 0.9.3 batches shafts, arrowheads and node disks separately.
@@ -78,10 +84,41 @@ function readingPanel(ctx){
  panel.innerHTML='<header><strong></strong><button type="button" class="sa-dismiss">×</button></header><fieldset><legend></legend><div><button data-look="folio"></button><button data-look="quiet"></button><button data-look="plain"></button></div></fieldset><label><span></span><output></output><input type="range" min="14" max="22" step="1"></label><label><input type="checkbox"><span></span></label><footer><button type="button"></button><small role="status"></small></footer>'
  const q=s=>panel.querySelector(s),size=q('[type=range]'),notes=q('[type=checkbox]'),status=q('small')
  const modes=[...panel.querySelectorAll('[data-look]')]
- const defaults={look:'folio',size:16,notes:true}
+ const defaults={look:'folio',size:16,notes:true,motion:'full',sky:'full',paper:'full',hand:true,focus:false,original:false}
+ const controls=[
+  ['motion','插画动效','Animation',['关闭','轻柔','标准'],['Off','Soft','Normal']],
+  ['sky','星图浓度','Star charts',['关闭','淡','标准'],['Off','Faint','Normal']],
+  ['paper','纸张纹理','Paper grain',['关闭','淡','标准'],['Off','Faint','Normal']],
+  ['hand','手写标题与导航','Handwritten headings'],
+  ['focus','专注阅读 · 淡化侧栏','Focus · dim sidebar'],
+  ['original','使用内置原画（保留自选图）','Use original art (keep custom image)']
+ ]
+ const inputs={}
+ for(const [key,,,opts] of controls){
+  const label=document.createElement('label'),caption=document.createElement('span')
+  label.className='sa-option'
+  const input=document.createElement(opts?'select':'input')
+  input.dataset.pref=key
+  if(opts)for(const id of ['off','soft','full'])input.add(new Option(id,id))
+  else input.type='checkbox'
+  if(opts)label.append(caption,input)
+  else label.append(input,caption)
+  inputs[key]=input
+  input.onchange=()=>{value[key]=opts?input.value:input.checked;save()}
+  q('footer').before(label)
+ }
  let value={...defaults},dirty=false,live=true,lang,queue=Promise.resolve(),revision=0
  function apply(){
+  const prior=root.dataset.saMotion,oldArt=root.dataset.saOriginal
   root.dataset.saLook=value.look
+  for(const [key,,,opts] of controls){
+   const v=value[key],el=inputs[key]
+   if(opts)el.value=v
+   else el.checked=v
+   root.dataset['sa'+key[0].toUpperCase()+key.slice(1)]=String(v)
+  }
+  if((prior==='off')!==(value.motion==='off'))document.dispatchEvent(new Event('sa-motion'))
+  if(oldArt!==undefined&&oldArt!==String(value.original))document.dispatchEvent(new Event('sa-original'))
   root.classList.toggle('sa-no-notes',!value.notes)
   root.style.setProperty('--sa-reading-size',value.size+'px')
   size.value=value.size;notes.checked=value.notes;notes.parentElement.hidden=value.look!=='folio';q('output').textContent=value.size+' px'
@@ -100,10 +137,15 @@ function readingPanel(ctx){
   const zh=root.lang.toLowerCase().startsWith('zh')||root.hasAttribute('data-lh-zh-pack')
   if(lang===zh)return
   lang=zh
+  for(const [key,cn,en,cnOptions,enOptions] of controls){
+   const el=inputs[key]
+   el.parentElement.querySelector('span').textContent=zh?cn:en
+   if(cnOptions)(zh?cnOptions:enOptions).forEach((s,i)=>el.options[i].text=s)
+  }
   const t=zh?['阅读外观','卷面','手稿','素纸','夜读','正文字号','显示天文边注','恢复默认','关闭']:['Reading','Page','Manuscript','Paper','Night','Text size','Margin drawings','Reset','Close']
   trigger.lastElementChild.textContent=t[0];trigger.title=q('strong').textContent=t[0];trigger.setAttribute('aria-label',t[0]);panel.setAttribute('aria-label',t[0])
   q('legend').textContent=t[1];modes.forEach((b,i)=>b.textContent=t[i+2])
-  q('label span').textContent=t[5];q('label:last-of-type span').textContent=t[6]
+  q('label span').textContent=t[5];notes.parentElement.querySelector('span').textContent=t[6]
   q('footer button').textContent=t[7];q('.sa-dismiss').setAttribute('aria-label',t[8])
  }
  function save(){
@@ -124,60 +166,183 @@ function readingPanel(ctx){
   if(e.newState==='open'){
    const rect=trigger.getBoundingClientRect()
    panel.style.left=Math.max(8,Math.min(innerWidth-316,rect.left))+'px'
-   panel.style.bottom=Math.max(8,innerHeight-rect.top+8)+'px'
+   panel.style.bottom=Math.max(8,Math.min(56,innerHeight-rect.top+8))+'px'
   }
  })
  mount();apply()
  ctx.call('getAppearance',null).then(data=>{
   if(!live||dirty||!data||!['folio','quiet','plain'].includes(data.look)||!Number.isInteger(data.size)||data.size<14||data.size>22||typeof data.notes!=='boolean')return
-  value=data;apply()
+  value={...defaults,...data};apply()
  }).catch(()=>{})
- return {mount,dispose(){live=false;panel.remove();trigger.remove();delete root.dataset.saLook;root.classList.remove('sa-no-notes');root.style.removeProperty('--sa-reading-size')}}
+ return {mount,useCustom(){if(value.original){value.original=false;save()}},dispose(){live=false;panel.remove();trigger.remove();delete root.dataset.saLook;for(const [key] of controls)delete root.dataset['sa'+key[0].toUpperCase()+key.slice(1)];root.classList.remove('sa-no-notes');root.style.removeProperty('--sa-reading-size')}}
 }
 
-// LearnHarness 0.9.3 batches shafts, arrowheads and node disks separately.
-// Scope all overrides to the home graph instance. Never patch a prototype.
+// LearnHarness 0.9.3 draws one Path2D per layer. Only inspect synthetic
+// geometry on a bounded scratch surface, never read the user's canvas.
+function starSurvey(){
+ const scratch=document.createElement('canvas'),s=scratch.getContext('2d',{willReadFrequently:true})
+ let previous=null
+ return (canvas,m,nodes,edges,heads)=>{
+  const k=m.a/devicePixelRatio
+  const key=[m.a,m.e,m.f,canvas.width,canvas.height].join('/')
+  if(previous?.nodes===nodes&&key===previous.key&&edges===previous.edges)return previous.points
+  if(!s||k<.5||!Number.isFinite(k))return []
+  const f=Math.min(1/devicePixelRatio,1250/canvas.width,850/canvas.height)
+  const w=Math.ceil(canvas.width*f),h=Math.ceil(canvas.height*f)
+  if(!w||!h)return []
+  if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h}
+  else {s.resetTransform();s.clearRect(0,0,w,h)}
+  s.setTransform(m.a*f,0,0,m.d*f,m.e*f,m.f*f)
+  s.fillStyle='#fff';s.fill(nodes)
+  const data=s.getImageData(0,0,w,h).data
+  const points=[]
+  // Detect the middle scanline of each separate disk. Skip clipped/merged shapes.
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const j=y*w+x
+   if(data[4*j+3]<128||data[4*(j-w)+3]>=128)continue
+   const start=x
+   while(x<w&&data[(y*w+x)*4+3]>=128&&data[((y-1)*w+x)*4+3]<128)x++
+   const mid=(start+x)>>1
+   let end=y
+   while(end<h&&end-y<96&&data[(end*w+mid)*4+3]>=128)end++
+   const diameter=end-y
+   if(diameter<5||end>=h||diameter>=96)continue
+   const row=(y+end)>>1
+   let a=mid,b=mid
+   while(a>0&&data[(row*w+a-1)*4+3]>=128)a--
+   while(b<w&&data[(row*w+b)*4+3]>=128)b++
+   if(Math.abs(b-a-diameter)>1||Math.abs(a+b-start-x)>2)continue
+   const u=(a+b)/2,v=(y+end)/2
+   if(points.some(p=>Math.abs(p.u-u)<2&&Math.abs(p.v-v)<2))continue
+   points.push({u,v,x:(u/f-m.e)/m.a,y:(v/f-m.f)/m.a,r:diameter/(2*f*m.a),degree:0})
+   if(points.length>600)return []
+  }
+  if(edges){
+   s.clearRect(-m.e/m.a,-m.f/m.a,w/(m.a*f),h/(m.a*f))
+   s.lineWidth=1.45/(m.a*f);s.stroke(edges);if(heads)s.fill(heads)
+   const lines=s.getImageData(0,0,w,h).data
+   // Confirm that the ray follows a drawn edge before accenting it.
+   points.connected=(from,to)=>{
+    const dx=to.x-from.x,dy=to.y-from.y,d=Math.hypot(dx,dy)
+    if(d<from.r+to.r+3)return false
+    for(let i=0;i<=14;i++){
+     const t=(from.r+1+(d-to.r-from.r-2)*i/14)/d
+     const a=Math.floor((m.e+(from.x+dx*t)*m.a)*f),b=Math.floor((m.f+(from.y+dy*t)*m.a)*f)
+     const j=4*(a+b*w)+3
+     if(![j,j-4,j+4,j-4*w,j+4*w].some(q=>lines[q]>24))return false
+    }
+    return true
+   }
+   for(const p of points){
+    const r=p.r*f*m.a+3
+    let prev=false
+    for(let i=0;i<=64;i++){
+     const angle=i*Math.PI/32,x=Math.floor(p.u+r*Math.cos(angle)),y=Math.floor(p.v+r*Math.sin(angle))
+     const on=x>=0&&x<w&&y>=0&&y<h&&lines[(y*w+x)*4+3]>50
+     if(i&&on&&!prev)p.degree++
+     prev=on
+    }
+   }
+  }
+  previous={key,nodes,edges,points}
+  return points
+ }
+}
 function constellation(canvas){
  const c=canvas.getContext('2d')
- if(!c || ['stroke','fill','clearRect','createRadialGradient','drawImage','fillText'].some(k=>Object.hasOwn(c,k)))return ()=>{}
- const {stroke,fill,clearRect,createRadialGradient,drawImage,fillText}=c
- let phase='',hover=null
- function paint(fn){
-  c.save()
-  try{return fn()}finally{c.restore()}
+ if(!c)return ()=>{}
+ const {stroke,fill,clearRect,createRadialGradient,drawImage,fillText,restore}=c
+ let phase='',hover=null,edges=null,heads=null,points=[],pending=[],occupied=[],highlight=false
+ const survey=starSurvey()
+ const crown=document.createElement('span')
+ crown.className='sa-crown';crown.hidden=true;crown.setAttribute('aria-hidden','true')
+ function placeCrown(x,y,r){
+  const m=c.getTransform(),d=devicePixelRatio
+  crown.style.left=(canvas.offsetLeft+(m.a*x+m.e)/d)+'px'
+  crown.style.top=(canvas.offsetTop+(m.d*y+m.f)/d)+'px'
+  crown.style.width=(2*r*m.a/d+22)+'px'
+  crown.hidden=false
+ }
+ function paint(fn){c.save();try{return fn()}finally{restore.call(c)}}
+ function star(x,y,r,n,color){
+  const p=new Path2D()
+  for(let i=0;i<n*2;i++){
+   const a=i*Math.PI/n,d=i%2?r*.26:i%4&&n===8?r*.64:r
+   p.lineTo(x+d*Math.cos(a),y+d*Math.sin(a))
+  }
+  p.closePath();c.fillStyle=color;fill.call(c,p)
+ }
+ function flush(){
+  if(!pending.length)return
+  const m=c.getTransform(),k=m.a/devicePixelRatio
+  const list=pending;pending=[]
+  const byX=new Map()
+  for(const p of points){
+   const x=Math.round(p.x*k)
+   if(!byX.has(x))byX.set(x,[])
+   byX.get(x).push(p)
+  }
+  for(const entry of list){
+   const x=Math.round(entry.x*k)
+   for(let j=x-1;j<=x+1;j++)for(const p of byX.get(j)||[]){
+    if(Math.abs((entry.y-p.y-p.r-2.9)*k)<2)entry.rank=p.degree
+   }
+  }
+  list.sort((a,b)=>b.rank-a.rank)
+  paint(()=>{
+   const px=1/k
+   c.lineJoin='round';c.lineWidth=3*px;c.strokeStyle='#17171bed'
+   for(const e of list){
+    const {x,y,lines,focus,cluster}=e
+    let step=e.step
+    if(focus&&step*k<17){
+     c.font=c.font.replace(/[\d.]+px/,(13*px)+'px');step=17*px
+    }
+    if(!focus&&!cluster&&step*k<12)continue
+    const width=Math.max(...lines.map(l=>c.measureText(l).width))
+    const left=(4*devicePixelRatio-m.e)/m.a,right=(canvas.width-4*devicePixelRatio-m.e)/m.a
+    const top=(4*devicePixelRatio-m.f)/m.a,bottom=(canvas.height-4*devicePixelRatio-m.f)/m.a
+    const w=Math.min(width,right-left),h=step*lines.length
+    if(w<=0||x<left||x>right||y>bottom+h||y<top-h)continue
+    const cx=Math.max(left+w/2,Math.min(right-w/2,x))
+    let cy=y-(cluster?step/2:0)
+    if(focus&&cy+h>bottom)cy=Math.max(top,hover.y-hover.r-h-5*px)
+    const rect={l:cx-w/2-4*px,r:cx+w/2+4*px,t:cy-2*px,b:cy+h+2*px}
+    if(!focus&&(cy<top||cy+h>bottom||occupied.some(o=>o.r>rect.l&&o.l<rect.r&&o.b>rect.t&&o.t<rect.b)))continue
+    occupied.push(rect)
+    if(focus){
+     c.fillStyle='#19191af5';c.fillRect(rect.l,rect.t,rect.r-rect.l,rect.b-rect.t)
+    }
+    c.fillStyle=focus?'#ffe6ae':cluster?'#e6cc96':'#dfd8c9'
+    lines.forEach((line,i)=>{
+     const yy=cy+i*step+(cluster?step/2:0)
+     c.strokeText(line,cx,yy,w);fillText.call(c,line,cx,yy,w)
+    })
+   }
+  })
  }
  const hooks={
   clearRect(...args){
-   phase='start';hover=null
+   if(!crown.hidden)queueMicrotask(()=>{if(!hover)crown.hidden=true})
+   phase='start';hover=edges=heads=null;highlight=false;pending=[];occupied=[];points=[]
    return clearRect.apply(c,args)
   },
   drawImage(image,...args){
    if(phase!=='start'||args.length!==4||!(image instanceof HTMLCanvasElement))return drawImage.apply(c,arguments)
-   return paint(()=>{
-    c.globalAlpha*=.115
-
-    drawImage.call(c,image,...args)
-   })
+   return paint(()=>{c.globalAlpha*=.115;drawImage.call(c,image,...args)})
   },
-  fillText(label,...args){
-   if(phase!=='labels'||c.textAlign!=='center')return fillText.apply(c,arguments)
-   return paint(()=>{
-    const cluster=c.textBaseline==='middle'
-    c.lineWidth=(cluster?3:2.5)*devicePixelRatio/(Math.abs(c.getTransform().a)||1)
-    c.lineJoin='round';c.strokeStyle='#19191af0'
-    c.strokeText(label,...args)
-    c.fillStyle=cluster?'#e6cc96':'#dfd8c9'
-    fillText.call(c,label,...args)
-   })
+  fillText(label,x,y){
+   if(phase!=='labels'||c.textAlign!=='center'||!['middle','top'].includes(c.textBaseline))return fillText.apply(c,arguments)
+   const step=parseFloat(c.font.match(/[\d.]+(?=px)/)?.[0]||'14')*1.3
+   const prev=pending.at(-1)
+   if(prev&&prev.x===x&&Math.abs(prev.y+prev.lines.length*step-y)<.01)prev.lines.push(label)
+   else pending.push({x,y,step,lines:[label],focus:highlight,cluster:c.textBaseline==='middle',rank:0})
   },
+  restore(){flush();highlight=false;return restore.call(c)},
   stroke(path,...args){
    if(phase!=='start'||!(path instanceof Path2D)||c.lineCap!=='round')return stroke.call(c,...arguments)
-   phase='heads'
-   return paint(()=>{
-    c.strokeStyle='#bc9d6a';c.globalAlpha*=.78
-    c.lineWidth*=.85
-    stroke.call(c,path,...args)
-   })
+   phase='heads';edges=path
+   return paint(()=>{c.strokeStyle='#bc9d6a';c.globalAlpha*=.78;c.lineWidth*=.85;stroke.call(c,path,...args)})
   },
   createRadialGradient(x,y,r,x2,y2,r2){
    if(phase==='labels'&&x===x2&&y===y2&&r>0&&Math.abs(r2-1.7*r)<.001)hover={x,y,r}
@@ -186,62 +351,73 @@ function constellation(canvas){
   fill(path,...args){
    if(path instanceof Path2D){
     if(phase==='heads'){
-     phase='nodes'
+     phase='nodes';heads=path
      return paint(()=>{c.fillStyle='#bca16d';fill.call(c,path,...args)})
     }
     if(phase==='nodes'||phase==='start'){
      phase='labels'
      return paint(()=>{
-      const scale=Math.abs(c.getTransform().a)||1
-      const px=devicePixelRatio/scale
-      c.fillStyle='#f4d899'
-      fill.call(c,path,...args)
-      c.save()
-      c.clip(path)
-      c.strokeStyle='#27211c';c.lineWidth=5.6*px
-      stroke.call(c,path)
-      c.restore()
-      c.strokeStyle='#d3af6e';c.lineWidth=1.05*px
-      stroke.call(c,path)
-      c.strokeStyle='rgba(201,166,102,.15)';c.lineWidth=3.6*px
-      stroke.call(c,path)
+      const m=c.getTransform(),px=devicePixelRatio/m.a
+      c.fillStyle='#dfc48c';fill.call(c,path,...args)
+      try{points=survey(canvas,m,path,edges,heads)}catch{points=[]}
+      for(const {x,y,r,degree} of points){
+       if(r<3*px)continue
+       const core=degree>=4,disk=new Path2D()
+       disk.arc(x,y,r,0,2*Math.PI)
+       c.fillStyle='#211f1d';fill.call(c,disk)
+       if(degree<2){
+        c.strokeStyle='#967b4d';c.lineWidth=.85*px;stroke.call(c,disk)
+        const seed=new Path2D()
+        seed.arc(x,y,Math.max(1.9*px,r*.41),0,Math.PI*2)
+        c.fillStyle='#dcc18c';fill.call(c,seed)
+        continue
+       }
+       c.strokeStyle=core?'#d8b470':'#997c4f';c.lineWidth=.85*px;stroke.call(c,disk)
+       star(x,y,r*(core?1.55:1.18),core?8:4,core?'#ffe6a8':'#eace91')
+      }
      })
     }
    }
    const result=fill.apply(c,arguments)
    if(path==='evenodd'&&hover){
-    const {x,y,r}=hover;hover=null
+    highlight=true
+    const {x,y,r}=hover
     paint(()=>{
-     c.translate(x,y)
-     const px=devicePixelRatio/(Math.abs(c.getTransform().a)||1)
-     const radius=r+4*px
-     const dial=new Path2D()
-     dial.arc(0,0,radius,.86*Math.PI,2.14*Math.PI)
+     const px=devicePixelRatio/c.getTransform().a
+     placeCrown(x,y,r)
+     if(edges&&points.connected&&points.length){
+      const rays=new Path2D()
+      for(const p of points)if(points.connected(hover,p)){
+       const d=Math.hypot(p.x-x,p.y-y)
+       rays.moveTo(x+(p.x-x)*r/d,y+(p.y-y)*r/d)
+       rays.lineTo(p.x-(p.x-x)*p.r/d,p.y-(p.y-y)*p.r/d)
+      }
+      c.strokeStyle='#e7c585';c.lineWidth=1.35*px;stroke.call(c,rays)
+     }else if(edges){
+      const fade=createRadialGradient.call(c,x,y,r,x,y,r+142*px)
+      fade.addColorStop(0,'#ffe2a1');fade.addColorStop(1,'#ffe2a100')
+      c.strokeStyle=fade;c.lineWidth=1.4*px;stroke.call(c,edges)
+     }
+     const dial=new Path2D(),radius=r+4*px
+     dial.arc(x,y,radius,.86*Math.PI,2.14*Math.PI)
      for(let i=0;i<24;i++){
       const a=i*Math.PI/12,u=Math.cos(a),v=Math.sin(a)
-      if(v>.43)continue;const outer=radius+(i%6===0?5:i%3===0?3:1.5)*px
-      dial.moveTo(radius*u,radius*v);dial.lineTo(outer*u,outer*v)
+      if(v>.43)continue
+      const outer=radius+(i%6===0?5:i%3===0?3:1.5)*px
+      dial.moveTo(x+radius*u,y+radius*v);dial.lineTo(x+outer*u,y+outer*v)
      }
      c.strokeStyle='#c5a66a';c.lineWidth=.85*px;stroke.call(c,dial)
-     const star=new Path2D()
-     for(let i=0;i<8;i++){
-      const a=i*Math.PI/4,d=i%2?r*.38:i===2?r:radius
-      star.lineTo(Math.cos(a)*d,Math.sin(a)*d)
-     }
-     star.closePath();c.fillStyle='#fff0c2';fill.call(c,star)
+     star(x,y,radius,8,'#fff0c2')
     })
    }
    return result
   }
  }
- Object.assign(c,hooks)
- canvas.classList.add('sa-atlas')
- return ()=>{
-  for(const k in hooks)if(c[k]===hooks[k])delete c[k]
-  canvas.classList.remove('sa-atlas')
- }
+ if(Object.keys(hooks).some(k=>Object.hasOwn(c,k)))return ()=>{}
+ canvas.after(crown)
+ Object.assign(c,hooks);canvas.classList.add('sa-atlas')
+ return ()=>{crown.remove();for(const k in hooks)if(c[k]===hooks[k])delete c[k];canvas.classList.remove('sa-atlas')}
 }
-
 
 
 function supplement(ctx){
@@ -309,7 +485,7 @@ function markEmpty(){
   cancel()
   let live=true,release=()=>{}
   cancel=()=>{live=false;release()}
-  if(!mode||mq.matches)return
+  if(!mode||mq.matches||document.documentElement.dataset.saMotion==='off')return
   const image=new Image()
   const url=getComputedStyle(box,'::before').backgroundImage
   if(!url.startsWith('url('))return
@@ -318,6 +494,7 @@ function markEmpty(){
    if(live&&box?.isConnected)release=wind(image,box,mode==='practice')
   }).catch(console.error)
  }
+ document.addEventListener('sa-motion',paint)
  mq.addEventListener('change',paint)
  function update(){
   const b=document.querySelector('[role=log] .size-full.text-center > .space-y-1:has(>h3.font-medium + p.text-muted-foreground)')
@@ -338,7 +515,7 @@ function markEmpty(){
  })
  observer.observe(document.body,{subtree:true,childList:true,characterData:true})
  update()
- return ()=>{observer.disconnect();mq.removeEventListener('change',paint);cancel();cancelAnimationFrame(frame);box?.classList.remove('sa-teach','sa-practice')}
+ return ()=>{observer.disconnect();document.removeEventListener('sa-motion',paint);mq.removeEventListener('change',paint);cancel();cancelAnimationFrame(frame);box?.classList.remove('sa-teach','sa-practice')}
 }
 
 
@@ -347,7 +524,7 @@ function flight(pic,box,art){
  let dead=false,stop=()=>{}
  function sync(){
   stop();stop=()=>{}
-  if(!dead&&!mq.matches&&box.classList.contains('sa-with')&&pic.isConnected)
+  if(!dead&&!mq.matches&&document.documentElement.dataset.saMotion!=='off'&&box.classList.contains('sa-with')&&pic.isConnected)
    stop=wind(pic)
  }
  async function check(){
@@ -355,10 +532,10 @@ function flight(pic,box,art){
   if(dead||pic.naturalWidth!==1536||art.length<1800000)return
   const digest=await crypto.subtle.digest('SHA-256',Uint8Array.from(atob(art),c=>c.charCodeAt(0)))
   if(dead||Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='de86606292fe3df4c7c2dbf6fdb6a411ab81a2094d838e89a70adc2a88b0ec41')return
-  mq.addEventListener('change',sync);sync()
+  document.addEventListener('sa-motion',sync);mq.addEventListener('change',sync);sync()
  }
  if(art)check().catch(()=>{})
- return ()=>{dead=true;mq.removeEventListener('change',sync);stop()}
+ return ()=>{dead=true;document.removeEventListener('sa-motion',sync);mq.removeEventListener('change',sync);stop()}
 }
 function wind(pic,box=null,practice=false){
  const wrap=document.createElement('div'),canvas=document.createElement('canvas')
@@ -385,6 +562,7 @@ function wind(pic,box=null,practice=false){
  out vec2 uv;
  uniform float t;
  uniform vec4 motion;
+ uniform float strength;
  float breeze(float phase){
   return sin(phase+.36*sin(t*.49))+.19*sin(phase*1.84)+motion.z*.55*sin(phase+.8);
  }
@@ -417,6 +595,7 @@ function wind(pic,box=null,practice=false){
   p.x+=zone(p,vec2(215,207),vec2(22,31))*2.5*sin(t*1.7)+hem*2.*wave;
   float bank=.013*motion.w+.005*sin(t*.77);
   p+=body*(motion.xy+vec2(-q.y,q.x)*bank+vec2(-3.*motion.w,7.*motion.w+3.*sin(t*.79)));
+  p=mix(uv*vec2(768.,512.),p,strength);
   gl_Position=vec4(p/vec2(384.,-256.)+vec2(-1.,1.),0.,1.);
  }`)
  shader(gl.FRAGMENT_SHADER,`
@@ -430,6 +609,7 @@ function wind(pic,box=null,practice=false){
  gl.bindTexture(gl.TEXTURE_2D,tex)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic)
  gl.generateMipmap(gl.TEXTURE_2D)
+ const strength=gl.getUniformLocation(program,'strength')
  const time=gl.getUniformLocation(program,'t')
  const motion=gl.getUniformLocation(program,'motion')
  let frame=0,last=null,visible=false,ended=false,elapsed=0
@@ -446,7 +626,9 @@ function wind(pic,box=null,practice=false){
   if(ended||!visible||document.hidden)return
   if(last===null||now-last>=40){
    const dt=last===null?0:Math.min(.1,(now-last)*.001)
-   elapsed+=dt
+   const amount=document.documentElement.dataset.saMotion==='soft'?.48:1
+   gl.uniform1f(strength,amount)
+   elapsed+=dt*(amount===1?1:.76)
    const smooth=1-Math.exp(-dt*3.4)
    x+=(tx-x)*smooth;y+=(ty-y)*smooth
    if(elapsed>glide+7)glide=elapsed+22+Math.random()*19
@@ -455,7 +637,7 @@ function wind(pic,box=null,practice=false){
    const dip=Math.sin(phase*2)*Math.sin(phase)
    const wind=Math.sin(Math.max(0,elapsed-gust)*Math.PI/5)**2
    gl.uniform4f(motion,x*5,y*4,wind,dip)
-   wrap.style.transform='translate('+(-2*x)+'px,'+(-1.6*y)+'px)'
+   wrap.style.transform='translate('+(-2*x*amount)+'px,'+(-1.6*y*amount)+'px)'
    wrap.style.setProperty('--dust-x', (x*1.25-dip*.5)+'%')
    wrap.style.setProperty('--dust-y', (y*1.3+dip*1.9+.58*Math.sin(elapsed*.79))+'%')
    gl.uniform1f(time,elapsed);gl.drawArrays(gl.TRIANGLES,0,box?96*96*6:128*86*6);last=now
@@ -474,11 +656,22 @@ function wind(pic,box=null,practice=false){
  }
  if(box){box.prepend(wrap);box.classList.add('sa-moving')}
  else {pic.after(wrap);pic.classList.add('sa-ground')}
+ const resize=new ResizeObserver(()=>{
+  if(ended||!wrap.clientWidth)return
+  const ratio=box?1:1.5
+  const width=Math.min(box?768:1152,Math.ceil(wrap.clientWidth*devicePixelRatio/6)*6)
+  if(width!==canvas.width){
+   canvas.width=width;canvas.height=Math.round(width/ratio)
+   gl.viewport(0,0,canvas.width,canvas.height)
+   resume()
+  }
+ })
+ resize.observe(wrap)
  const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;resume()})
  io.observe(wrap);document.addEventListener('visibilitychange',resume)
  function dispose(){
   if(ended)return
-  ended=true;io.disconnect();cancelAnimationFrame(frame)
+  ended=true;resize.disconnect();io.disconnect();cancelAnimationFrame(frame)
   document.removeEventListener('visibilitychange',resume)
   window.removeEventListener('pointermove',aim)
   window.removeEventListener('blur',center)
@@ -496,6 +689,7 @@ function plateShaders(shader,gl,practice){
  out vec2 uv;
  uniform float t;
  uniform vec4 motion;
+ uniform float strength;
  float maskAt(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.25,1.,length((p-c)/r));}
  void main(){
   int i=gl_VertexID,k=i%6;
@@ -520,6 +714,7 @@ function plateShaders(shader,gl,practice){
   `}
   float body=maskAt(p,vec2(223,218),vec2(238,280));
   p+=body*(motion.xy*.62+vec2(0.,2.8*sin(.86*t)+motion.w*3.));
+  p=mix(uv,p,strength);
   gl_Position=vec4(p/vec2(225.,-225.)+vec2(-1.,1.),0.,1.);
  }`)
  shader(gl.FRAGMENT_SHADER,`

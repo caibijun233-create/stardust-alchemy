@@ -42,7 +42,7 @@ export function activate(ctx){
     for(let i=0;i<data.length;i+=48000)await ctx.call('partArt',data.slice(i,i+48000))
     await ctx.call('finishArt',null)
     if(!alive)return
-    art=data;hidden=false
+    art=data;hidden=false;view.useCustom()
     if(current===box)render()
     else {cleanup();current=null;refresh()}
    }catch{add.textContent='未保存，点击重试'}finally{add.disabled=false}
@@ -58,8 +58,14 @@ export function activate(ctx){
  })
  obs.observe(document.body,{childList:true,subtree:true})
  obs.observe(root,{attributes:true,attributeFilter:['lang','data-lh-zh-pack']});refresh()
- ctx.call('getArt',null).then(v=>{if(alive&&v&&!rev){art=v;cleanup();current=null;refresh()}}).catch(()=>{})
- ctx.cleanup(()=>{alive=false;view.dispose();unmark();undoLanguage();obs.disconnect();cancelAnimationFrame(frame);release();cleanup();root.classList.remove('sa093')})
+ const loadArt=()=>{
+  const request=++rev
+  ctx.call('getArt',root.dataset.saOriginal==='true').then(v=>{
+   if(alive&&v&&rev===request){art=v;cleanup();current=null;refresh()}
+  }).catch(()=>{})
+ }
+ document.addEventListener('sa-original',loadArt);loadArt()
+ ctx.cleanup(()=>{alive=false;document.removeEventListener('sa-original',loadArt);view.dispose();unmark();undoLanguage();obs.disconnect();cancelAnimationFrame(frame);release();cleanup();root.classList.remove('sa093')})
 }
 
 // LearnHarness 0.9.3 batches shafts, arrowheads and node disks separately.

@@ -9,10 +9,41 @@ function readingPanel(ctx){
  panel.innerHTML='<header><strong></strong><button type="button" class="sa-dismiss">×</button></header><fieldset><legend></legend><div><button data-look="folio"></button><button data-look="quiet"></button><button data-look="plain"></button></div></fieldset><label><span></span><output></output><input type="range" min="14" max="22" step="1"></label><label><input type="checkbox"><span></span></label><footer><button type="button"></button><small role="status"></small></footer>'
  const q=s=>panel.querySelector(s),size=q('[type=range]'),notes=q('[type=checkbox]'),status=q('small')
  const modes=[...panel.querySelectorAll('[data-look]')]
- const defaults={look:'folio',size:16,notes:true}
+ const defaults={look:'folio',size:16,notes:true,motion:'full',sky:'full',paper:'full',hand:true,focus:false,original:false}
+ const controls=[
+  ['motion','插画动效','Animation',['关闭','轻柔','标准'],['Off','Soft','Normal']],
+  ['sky','星图浓度','Star charts',['关闭','淡','标准'],['Off','Faint','Normal']],
+  ['paper','纸张纹理','Paper grain',['关闭','淡','标准'],['Off','Faint','Normal']],
+  ['hand','手写标题与导航','Handwritten headings'],
+  ['focus','专注阅读 · 淡化侧栏','Focus · dim sidebar'],
+  ['original','使用内置原画（保留自选图）','Use original art (keep custom image)']
+ ]
+ const inputs={}
+ for(const [key,,,opts] of controls){
+  const label=document.createElement('label'),caption=document.createElement('span')
+  label.className='sa-option'
+  const input=document.createElement(opts?'select':'input')
+  input.dataset.pref=key
+  if(opts)for(const id of ['off','soft','full'])input.add(new Option(id,id))
+  else input.type='checkbox'
+  if(opts)label.append(caption,input)
+  else label.append(input,caption)
+  inputs[key]=input
+  input.onchange=()=>{value[key]=opts?input.value:input.checked;save()}
+  q('footer').before(label)
+ }
  let value={...defaults},dirty=false,live=true,lang,queue=Promise.resolve(),revision=0
  function apply(){
+  const prior=root.dataset.saMotion,oldArt=root.dataset.saOriginal
   root.dataset.saLook=value.look
+  for(const [key,,,opts] of controls){
+   const v=value[key],el=inputs[key]
+   if(opts)el.value=v
+   else el.checked=v
+   root.dataset['sa'+key[0].toUpperCase()+key.slice(1)]=String(v)
+  }
+  if((prior==='off')!==(value.motion==='off'))document.dispatchEvent(new Event('sa-motion'))
+  if(oldArt!==undefined&&oldArt!==String(value.original))document.dispatchEvent(new Event('sa-original'))
   root.classList.toggle('sa-no-notes',!value.notes)
   root.style.setProperty('--sa-reading-size',value.size+'px')
   size.value=value.size;notes.checked=value.notes;notes.parentElement.hidden=value.look!=='folio';q('output').textContent=value.size+' px'
@@ -31,10 +62,15 @@ function readingPanel(ctx){
   const zh=root.lang.toLowerCase().startsWith('zh')||root.hasAttribute('data-lh-zh-pack')
   if(lang===zh)return
   lang=zh
+  for(const [key,cn,en,cnOptions,enOptions] of controls){
+   const el=inputs[key]
+   el.parentElement.querySelector('span').textContent=zh?cn:en
+   if(cnOptions)(zh?cnOptions:enOptions).forEach((s,i)=>el.options[i].text=s)
+  }
   const t=zh?['阅读外观','卷面','手稿','素纸','夜读','正文字号','显示天文边注','恢复默认','关闭']:['Reading','Page','Manuscript','Paper','Night','Text size','Margin drawings','Reset','Close']
   trigger.lastElementChild.textContent=t[0];trigger.title=q('strong').textContent=t[0];trigger.setAttribute('aria-label',t[0]);panel.setAttribute('aria-label',t[0])
   q('legend').textContent=t[1];modes.forEach((b,i)=>b.textContent=t[i+2])
-  q('label span').textContent=t[5];q('label:last-of-type span').textContent=t[6]
+  q('label span').textContent=t[5];notes.parentElement.querySelector('span').textContent=t[6]
   q('footer button').textContent=t[7];q('.sa-dismiss').setAttribute('aria-label',t[8])
  }
  function save(){
@@ -55,13 +91,13 @@ function readingPanel(ctx){
   if(e.newState==='open'){
    const rect=trigger.getBoundingClientRect()
    panel.style.left=Math.max(8,Math.min(innerWidth-316,rect.left))+'px'
-   panel.style.bottom=Math.max(8,innerHeight-rect.top+8)+'px'
+   panel.style.bottom=Math.max(8,Math.min(56,innerHeight-rect.top+8))+'px'
   }
  })
  mount();apply()
  ctx.call('getAppearance',null).then(data=>{
   if(!live||dirty||!data||!['folio','quiet','plain'].includes(data.look)||!Number.isInteger(data.size)||data.size<14||data.size>22||typeof data.notes!=='boolean')return
-  value=data;apply()
+  value={...defaults,...data};apply()
  }).catch(()=>{})
- return {mount,dispose(){live=false;panel.remove();trigger.remove();delete root.dataset.saLook;root.classList.remove('sa-no-notes');root.style.removeProperty('--sa-reading-size')}}
+ return {mount,useCustom(){if(value.original){value.original=false;save()}},dispose(){live=false;panel.remove();trigger.remove();delete root.dataset.saLook;for(const [key] of controls)delete root.dataset['sa'+key[0].toUpperCase()+key.slice(1)];root.classList.remove('sa-no-notes');root.style.removeProperty('--sa-reading-size')}}
 }

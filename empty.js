@@ -5,7 +5,7 @@ function markEmpty(){
   cancel()
   let live=true,release=()=>{}
   cancel=()=>{live=false;release()}
-  if(!mode||mq.matches)return
+  if(!mode||mq.matches||document.documentElement.dataset.saMotion==='off')return
   const image=new Image()
   const url=getComputedStyle(box,'::before').backgroundImage
   if(!url.startsWith('url('))return
@@ -14,6 +14,7 @@ function markEmpty(){
    if(live&&box?.isConnected)release=wind(image,box,mode==='practice')
   }).catch(console.error)
  }
+ document.addEventListener('sa-motion',paint)
  mq.addEventListener('change',paint)
  function update(){
   const b=document.querySelector('[role=log] .size-full.text-center > .space-y-1:has(>h3.font-medium + p.text-muted-foreground)')
@@ -34,6 +35,6 @@ function markEmpty(){
  })
  observer.observe(document.body,{subtree:true,childList:true,characterData:true})
  update()
- return ()=>{observer.disconnect();mq.removeEventListener('change',paint);cancel();cancelAnimationFrame(frame);box?.classList.remove('sa-teach','sa-practice')}
+ return ()=>{observer.disconnect();document.removeEventListener('sa-motion',paint);mq.removeEventListener('change',paint);cancel();cancelAnimationFrame(frame);box?.classList.remove('sa-teach','sa-practice')}
 }
 

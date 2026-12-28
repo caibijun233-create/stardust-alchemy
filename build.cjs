@@ -61,3 +61,4 @@ fs.appendFileSync('dist/styles.css',fs.readFileSync('study.css'))
 fs.appendFileSync('dist/styles.css',fs.readFileSync('polish.css'))
 fs.appendFileSync('dist/styles.css',fs.readFileSync('lettering.css'))
 
+fs.appendFileSync('dist/styles.css',fs.readFileSync('book.css'))

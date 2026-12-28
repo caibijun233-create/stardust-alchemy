@@ -2,16 +2,18 @@ const fs=require('node:fs'),path=require('node:path')
 exports.activate=ctx=>{
  const file=path.join(ctx.dataDirectory,'art.png')
  const prefs=path.join(ctx.dataDirectory,'appearance.json')
+ const options={motion:['full','soft','off'],sky:['full','soft','off'],paper:['full','soft','off'],hand:[true,false],focus:[true,false],original:[true,false]}
+ const extra=v=>Object.fromEntries(Object.entries(options).filter(([k,choices])=>choices.includes(v[k])).map(([k])=>[k,v[k]]))
  const valid=v=>v&&['folio','quiet','plain'].includes(v.look)&&Number.isInteger(v.size)&&v.size>=14&&v.size<=22&&typeof v.notes==='boolean'
  ctx.handle('getAppearance',async()=>{
   if(!fs.existsSync(prefs))return null
   const data=JSON.parse(fs.readFileSync(prefs,'utf8'))
-  return valid(data)?data:null
+  return valid(data)?{look:data.look,size:data.size,notes:data.notes,...extra(data)}:null
  })
  ctx.handle('saveAppearance',async v=>{
   if(!valid(v))throw Error('Invalid appearance')
   fs.mkdirSync(ctx.dataDirectory,{recursive:true})
-  fs.writeFileSync(prefs+'.tmp',JSON.stringify({look:v.look,size:v.size,notes:v.notes}))
+  fs.writeFileSync(prefs+'.tmp',JSON.stringify({look:v.look,size:v.size,notes:v.notes,...extra(v)}))
   fs.renameSync(prefs+'.tmp',prefs)
   return true
  })
@@ -27,7 +29,7 @@ exports.activate=ctx=>{
   fs.mkdirSync(ctx.dataDirectory,{recursive:true})
   fs.writeFileSync(file+'.tmp',bytes);fs.renameSync(file+'.tmp',file);return true
  })
- ctx.handle('getArt',async()=>fs.readFileSync(fs.existsSync(file)?file:path.join(__dirname,'assets','flight.png')).toString('base64'))
+ ctx.handle('getArt',async builtin=>fs.readFileSync(!builtin&&fs.existsSync(file)?file:path.join(__dirname,'assets','flight.png')).toString('base64'))
  return ()=>{buf=''}
 }
 

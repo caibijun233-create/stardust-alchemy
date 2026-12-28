@@ -1,15 +1,21 @@
-# 星屑与炼金术 0.9.11 · 星图精修
+# 星屑与炼金术 v0.10.0 · 群星之书
 
-![手稿首页预览](screenshots/home.png)
+本版改进知识图谱的可读性，新增阅读外观选项。插画画布会根据窗口尺寸和屏幕像素比调整分辨率。
 
-首页的两座星盘分别改为浑天仪和月相盘，另两角绘有仙后座与小熊座。星图为装饰性示意图。
+### 知识图谱
 
-![知识图谱示例](screenshots/atlas.png)
+缩远时保留明亮星点，放大后用四角星和八角星区分连接较多的节点。密集标签自动避让，悬停可查看名称和关联连线。星形按画面中的连线估算，连线密集交叉时可能有偏差。
 
-知识图谱减淡了区域色块，加入暗金环形节点、星空刻度和文字描边。沿用原有节点位置、缩放和点击范围。以上为示例预览。
+![恒星知识图谱与悬停连线](screenshots/atlas.png)
 
-## 安装与更新
+### 阅读外观
 
-适用于 LearnHarness 0.9.3。请下载 stardust-alchemy-0.9.11.zip。退出应用并备份旧版后，仅替换 stardust-alchemy/dist 内容，保留同级 data 文件夹。首次安装请参阅 [安装说明](https://github.com/caibijun233-create/stardust-alchemy#安装-0911)。
+在侧栏打开「阅读外观」，可调整插画动效、星图浓度、纸张纹理和手写字体。开启专注阅读后，进入学习正文时侧栏会淡化，鼠标移入或键盘聚焦即可恢复。勾选「使用内置原画」会保留自选图片，取消勾选即可切回。
 
-SHA-256 为 111a64a9af7102bc94c8b6424f9ca5d954f959c414a62a73690ace1abbb02d29
+![阅读外观设置面板](screenshots/options.png)
+
+### 安装与更新
+
+适用于 LearnHarness 0.9.3。请下载 stardust-alchemy-0.10.0.zip。退出应用并备份旧版后，仅替换 stardust-alchemy/dist 内容，保留同级 data 文件夹。首次安装请参阅 [安装说明](https://github.com/caibijun233-create/stardust-alchemy/tree/v0.10.0#安装-0100)。
+
+SHA-256 为 128e0c4c6839cfb8ade93415dd42f337a7aec8ff6f9f3d3b5cb2abd6de72bbc8

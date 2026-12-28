@@ -3,7 +3,7 @@ function flight(pic,box,art){
  let dead=false,stop=()=>{}
  function sync(){
   stop();stop=()=>{}
-  if(!dead&&!mq.matches&&box.classList.contains('sa-with')&&pic.isConnected)
+  if(!dead&&!mq.matches&&document.documentElement.dataset.saMotion!=='off'&&box.classList.contains('sa-with')&&pic.isConnected)
    stop=wind(pic)
  }
  async function check(){
@@ -11,10 +11,10 @@ function flight(pic,box,art){
   if(dead||pic.naturalWidth!==1536||art.length<1800000)return
   const digest=await crypto.subtle.digest('SHA-256',Uint8Array.from(atob(art),c=>c.charCodeAt(0)))
   if(dead||Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='de86606292fe3df4c7c2dbf6fdb6a411ab81a2094d838e89a70adc2a88b0ec41')return
-  mq.addEventListener('change',sync);sync()
+  document.addEventListener('sa-motion',sync);mq.addEventListener('change',sync);sync()
  }
  if(art)check().catch(()=>{})
- return ()=>{dead=true;mq.removeEventListener('change',sync);stop()}
+ return ()=>{dead=true;document.removeEventListener('sa-motion',sync);mq.removeEventListener('change',sync);stop()}
 }
 function wind(pic,box=null,practice=false){
  const wrap=document.createElement('div'),canvas=document.createElement('canvas')
@@ -41,6 +41,7 @@ function wind(pic,box=null,practice=false){
  out vec2 uv;
  uniform float t;
  uniform vec4 motion;
+ uniform float strength;
  float breeze(float phase){
   return sin(phase+.36*sin(t*.49))+.19*sin(phase*1.84)+motion.z*.55*sin(phase+.8);
  }
@@ -73,6 +74,7 @@ function wind(pic,box=null,practice=false){
   p.x+=zone(p,vec2(215,207),vec2(22,31))*2.5*sin(t*1.7)+hem*2.*wave;
   float bank=.013*motion.w+.005*sin(t*.77);
   p+=body*(motion.xy+vec2(-q.y,q.x)*bank+vec2(-3.*motion.w,7.*motion.w+3.*sin(t*.79)));
+  p=mix(uv*vec2(768.,512.),p,strength);
   gl_Position=vec4(p/vec2(384.,-256.)+vec2(-1.,1.),0.,1.);
  }`)
  shader(gl.FRAGMENT_SHADER,`
@@ -86,6 +88,7 @@ function wind(pic,box=null,practice=false){
  gl.bindTexture(gl.TEXTURE_2D,tex)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic)
  gl.generateMipmap(gl.TEXTURE_2D)
+ const strength=gl.getUniformLocation(program,'strength')
  const time=gl.getUniformLocation(program,'t')
  const motion=gl.getUniformLocation(program,'motion')
  let frame=0,last=null,visible=false,ended=false,elapsed=0
@@ -102,7 +105,9 @@ function wind(pic,box=null,practice=false){
   if(ended||!visible||document.hidden)return
   if(last===null||now-last>=40){
    const dt=last===null?0:Math.min(.1,(now-last)*.001)
-   elapsed+=dt
+   const amount=document.documentElement.dataset.saMotion==='soft'?.48:1
+   gl.uniform1f(strength,amount)
+   elapsed+=dt*(amount===1?1:.76)
    const smooth=1-Math.exp(-dt*3.4)
    x+=(tx-x)*smooth;y+=(ty-y)*smooth
    if(elapsed>glide+7)glide=elapsed+22+Math.random()*19
@@ -111,7 +116,7 @@ function wind(pic,box=null,practice=false){
    const dip=Math.sin(phase*2)*Math.sin(phase)
    const wind=Math.sin(Math.max(0,elapsed-gust)*Math.PI/5)**2
    gl.uniform4f(motion,x*5,y*4,wind,dip)
-   wrap.style.transform='translate('+(-2*x)+'px,'+(-1.6*y)+'px)'
+   wrap.style.transform='translate('+(-2*x*amount)+'px,'+(-1.6*y*amount)+'px)'
    wrap.style.setProperty('--dust-x', (x*1.25-dip*.5)+'%')
    wrap.style.setProperty('--dust-y', (y*1.3+dip*1.9+.58*Math.sin(elapsed*.79))+'%')
    gl.uniform1f(time,elapsed);gl.drawArrays(gl.TRIANGLES,0,box?96*96*6:128*86*6);last=now
@@ -130,11 +135,22 @@ function wind(pic,box=null,practice=false){
  }
  if(box){box.prepend(wrap);box.classList.add('sa-moving')}
  else {pic.after(wrap);pic.classList.add('sa-ground')}
+ const resize=new ResizeObserver(()=>{
+  if(ended||!wrap.clientWidth)return
+  const ratio=box?1:1.5
+  const width=Math.min(box?768:1152,Math.ceil(wrap.clientWidth*devicePixelRatio/6)*6)
+  if(width!==canvas.width){
+   canvas.width=width;canvas.height=Math.round(width/ratio)
+   gl.viewport(0,0,canvas.width,canvas.height)
+   resume()
+  }
+ })
+ resize.observe(wrap)
  const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;resume()})
  io.observe(wrap);document.addEventListener('visibilitychange',resume)
  function dispose(){
   if(ended)return
-  ended=true;io.disconnect();cancelAnimationFrame(frame)
+  ended=true;resize.disconnect();io.disconnect();cancelAnimationFrame(frame)
   document.removeEventListener('visibilitychange',resume)
   window.removeEventListener('pointermove',aim)
   window.removeEventListener('blur',center)
@@ -152,6 +168,7 @@ function plateShaders(shader,gl,practice){
  out vec2 uv;
  uniform float t;
  uniform vec4 motion;
+ uniform float strength;
  float maskAt(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.25,1.,length((p-c)/r));}
  void main(){
   int i=gl_VertexID,k=i%6;
@@ -176,6 +193,7 @@ function plateShaders(shader,gl,practice){
   `}
   float body=maskAt(p,vec2(223,218),vec2(238,280));
   p+=body*(motion.xy*.62+vec2(0.,2.8*sin(.86*t)+motion.w*3.));
+  p=mix(uv,p,strength);
   gl_Position=vec4(p/vec2(225.,-225.)+vec2(-1.,1.),0.,1.);
  }`)
  shader(gl.FRAGMENT_SHADER,`

@@ -1,0 +1,81 @@
+/* Learning surfaces follow the existing appearance controls. */
+.sa093 {
+ --sa-leaf:linear-gradient(115deg,#262420,#1c1c1d 62%,#22201d);
+ --sa-rule:#554936;--sa-ink:#e4dfd3;--sa-label:#d6b97f;
+}
+.sa093[data-sa-look=quiet]{--sa-leaf:#24211e;--sa-rule:#52483d}
+.sa093[data-sa-look=plain]{--sa-leaf:#16171a;--sa-rule:#393a3f;--sa-label:#cec6b7}
+.sa093 :is([data-transcript-row],.fc-review-card,.lh-session-notes) {
+ --lh-prose-size:var(--sa-reading-size,16px);
+}
+.sa093 [data-transcript-row] .lh-prose :is(h1,h2,h3){
+ color:var(--sa-label);font-family:var(--sa-song);line-height:1.5;letter-spacing:.045em;
+ text-wrap:balance;overflow-wrap:anywhere
+}
+.sa093 [data-transcript-row] .lh-prose h2{
+ border-bottom:1px solid var(--sa-rule);padding-bottom:.38em;margin-top:1.25em;
+ font-size:calc(var(--sa-reading-size,16px) * 1.28)
+}
+.sa093 [data-transcript-row] .lh-prose h2:first-child{margin-top:0}
+.sa093 [data-transcript-row] .lh-prose h3{font-size:calc(var(--sa-reading-size,16px) * 1.1)}
+.sa093 [data-transcript-row] .lh-prose :is(ul,ol)>li::marker{color:var(--sa-label)}
+.sa093 [data-transcript-row] .lh-prose blockquote{padding:.45em 1em;margin-inline:0;color:#d6cbb6}
+.sa093 [data-transcript-row] .lh-prose :not(pre)>code:not([class*="language-"]){
+ color:#e3c792;background:#c5a66a13;padding:.08em .3em;border-radius:4px;overflow-wrap:anywhere
+}
+.sa093 :is([data-transcript-row],.fc-markdown,.lh-notes-block) :is(pre,.katex-display,[data-streamdown=table-wrapper]){
+ max-width:100%;overflow-x:auto;scrollbar-color:#796746 transparent
+}
+.sa093 :is([data-transcript-row],.fc-markdown) .katex-display{padding-block:.35em}
+.sa093 :is([data-transcript-row],.fc-markdown) table{border-collapse:collapse}
+.sa093 :is([data-transcript-row],.fc-markdown) :is(th,td){border-color:var(--sa-rule);padding:.48em .72em}
+.sa093 :is([data-transcript-row],.fc-markdown) th{color:var(--sa-label);background:#a68a5212}
+.sa093 [data-testid=user-message] {border-left-color:var(--sa-antique)}
+/* Keep host correctness, disabled and error colors intact. */
+.sa093 [data-testid=answered-card]{border-radius:8px;background:var(--sa-leaf);padding:clamp(10px,1.4vw,18px);min-width:0}
+.sa093 :is([data-testid=your-answer],[data-testid=your-thinking]){
+ border-inline-start:2px solid var(--sa-bronze);padding-inline-start:12px;overflow-wrap:anywhere
+}
+.sa093 [data-testid=your-answer]>.uppercase{font:13px/1.6 var(--sa-ui);color:var(--sa-label);letter-spacing:.06em}
+.sa093 :is([data-testid=question-dock-bar],[data-testid=practice-dock-bar],[data-testid=teach-check-reveal]){
+ background:var(--sa-leaf);background-color:var(--sa-sheet,#1c1d21);box-shadow:inset 2px 0 var(--sa-antique);line-height:1.6
+}
+.sa093 :is([data-testid=question-dock-bar],[data-testid=practice-dock-bar],[data-testid=teach-check-reveal]):enabled:hover{background:#342f26}
+.sa093 :is([data-testid=practice-thinking-field],[data-testid=reading-thinking-field]){
+ background:var(--sa-night);border-color:var(--sa-rule)
+}
+.sa093 :is([data-testid=practice-thinking-field],[data-testid=reading-thinking-field]):focus-within{border-color:var(--sa-gold)}
+.sa093 :is([data-testid=practice-dock],[data-testid=question-dock],.fc-root,.lh-session-notes) button:focus-visible{
+ outline:2px solid var(--sa-gold);outline-offset:2px
+}
+/* Index and review */
+.sa093 .fc-root .fc-deck-panel{border-color:var(--sa-rule);background:var(--sa-leaf)}
+.sa093 .fc-root .fc-deck-toolbar{background:transparent;border-bottom:1px solid var(--sa-rule)}
+.sa093 .fc-root .fc-file-status,.sa093 .fc-root .fc-review-meta{color:#c6c0b5}
+.sa093 .fc-root .fc-review-card,.sa093 .fc-root .fc-preview-card{
+ background:var(--sa-leaf);border-color:var(--sa-rule);box-shadow:inset 0 2px #a68a5240;
+ border-radius:10px;min-width:0
+}
+.sa093 .fc-root .fc-review-title{
+ background:none;color:var(--sa-label);font:normal calc(var(--sa-reading-size,16px) + 2px)/1.5 var(--sa-song);
+ letter-spacing:.055em;padding-bottom:12px;border-bottom:1px solid var(--sa-rule)
+}
+.sa093 .fc-root :is(.fc-review-card,.fc-preview-card)>.fc-markdown{
+ font-size:var(--sa-reading-size,16px);line-height:1.82;color:var(--sa-ink)
+}
+.sa093 .fc-root .fc-review-footer .fc-actions{gap:clamp(6px,1.4vw,16px);flex-wrap:wrap}
+.sa093 .fc-root .fc-rating{font-variant-numeric:tabular-nums}
+.sa093 .fc-root .fc-input{border-color:var(--sa-rule)}
+/* Do not replace editor DOM, selection or native scrolling. */
+.sa093 .lh-session-notes .lh-session-notes-editor .cm-editor{background:var(--sa-leaf);color:var(--sa-ink)}
+.sa093 .lh-session-notes .cm-scroller{font-size:var(--sa-reading-size,16px);line-height:1.75}
+.sa093 .lh-session-notes .cm-editor .cm-content{padding:14px 16px 24px;caret-color:var(--sa-gold)}
+.sa093 .lh-session-notes .cm-editor .cm-activeLine{background:#c5a66a0d}
+.sa093 .lh-session-notes .cm-line[data-lh-md-quote]{border-inline-start:2px solid var(--sa-bronze)}
+.sa093 .lh-session-notes .lh-notes-delimiter{color:#b7a489}
+.sa093 .lh-session-notes .lh-notes-block :is(h1,h2,h3){font-family:var(--sa-song);color:var(--sa-label)}
+@media(max-width:640px){
+ .sa093 .fc-root .fc-review-card{padding:16px}
+ .sa093 .lh-session-notes .cm-editor .cm-content{padding-inline:10px}
+}
+

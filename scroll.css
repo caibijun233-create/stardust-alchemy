@@ -1,0 +1,54 @@
+.sa093 :is(.sa-teach,.sa-practice)::before{width:min(370px,51vw,41vh,max(74px,100vh - 365px));margin-bottom:6px}
+.sa093 :is(.sa-teach,.sa-practice)>p{font:14px/1.7 var(--sa-ui)}
+.sa093 [data-transcript-row] blockquote{padding-inline:16px;border-left:2px solid var(--sa-antique);background:#a68a5209}
+.sa093 [data-transcript-row] hr{height:1px;border:0;background:linear-gradient(90deg,transparent,#78633e,transparent)}
+.sa093 [data-testid=session-list] {scrollbar-color:#64553b transparent}
+.sa093 [data-testid=session-search]::placeholder{color:#aaa69f}
+.sa093 [data-testid=sidebar-add-folder]>svg,.sa093 [data-testid=settings-entry]>svg,.sa093 div:has(>[data-testid=new-session])>button svg{width:18px!important;height:18px!important}
+.sa093 [data-testid=composer] button[type=submit].bg-primary:disabled>svg{filter:brightness(4.4)}
+.sa093 [data-attachment-composer]:has([data-testid=composer]){border-radius:12px}
+.sa093 [data-attachment-composer]+div:not(:has([data-testid=home-mode-switch])) [data-testid=dictation-toggle]:not(.lh-dictation-stop,[data-dictation-error]){width:auto;min-width:80px;border-radius:16px}
+.sa093 [data-attachment-composer]+div [data-testid=model-control]{margin-inline-start:auto}
+@media(max-height:620px){
+ .sa093 .sa-stage .sa-with{--edge:20px;gap:1px}
+ .sa093 .sa-stage .sa-with>.text-lg::after{display:none}
+}
+
+.sa093 .sa-stage,.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)){
+ background:
+  PAPER center/190px 190px repeat,
+  var(--sa-chart,MAP) center/contain no-repeat,
+  linear-gradient(90deg,#110f0ebb,#7e5e3219 1.2%,transparent 4%,transparent 96%,#7e5e3219 98.8%,#110f0ebb),
+  linear-gradient(90deg,transparent 4.4%,#b5965429 4.45%,transparent 4.56%,transparent 95.44%,#b5965429 95.55%,transparent 95.6%),
+  radial-gradient(ellipse at 49% 42%,#262421,#1c1c1d 64%,#151518);
+}
+.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)){isolation:isolate}
+.sa093 .sa-stage .sa-with{top:-2vh}
+.sa093 .sa-stage .sa-with .sa-art,.sa093 :is(.sa-teach,.sa-practice)::before{filter:contrast(1.23) saturate(.87) brightness(1.12)}
+.sa093 .sa-stage .sa-with>.text-lg,.sa093 :is(.sa-teach,.sa-practice)>h3{
+ font:23px/1.5 KaiTi,serif;letter-spacing:.16em;color:#e0bf84;transform:skewX(-5deg)
+}
+.sa093 .sa-stage .sa-with>.text-lg::after,.sa093 :is(.sa-teach,.sa-practice)>h3::after{
+ display:block;color:#c3a675;font:italic 13px/1.6 Georgia,serif;letter-spacing:.04em
+}
+.sa093 .sa-teach>h3::after{content:"Liber Studiorum"}
+.sa093 .sa-practice>h3::after{content:"Opus Alchemicum"}
+.sa093 :is(.sa-teach,.sa-practice)>p,.sa093 .sa-stage .sa-with>.max-w-sm{font:14px/1.7 var(--sa-ui);color:#d9cbb7}
+.sa093:has(.sa-with,.sa-teach,.sa-practice) [data-attachment-composer],
+.sa093:has(.sa-with,.sa-teach,.sa-practice) [data-attachment-composer]+div:has([data-testid=home-mode-switch]){background:#1c1c1d;border-color:#796140}
+.sa093:has(.sa-teach,.sa-practice) [data-testid=composer]{background:#1c1c1d}
+@media(max-height:590px){.sa093 :is(.sa-teach,.sa-practice)>h3::after{display:none}}
+
+.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)) [data-page-main-body]>.sticky>:is(.h-24,.bg-background){background:transparent!important}
+.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)) [data-page-main-body]{background:transparent}
+.sa093:has(.sa-with) [data-attachment-composer] [data-testid=composer]{background:transparent}
+@media(max-width:930px){
+ .sa093 .sa-stage,.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)){
+  background-size:190px 190px,100% auto,auto,auto,auto;background-position:center,center 10%,center,center,center
+ }
+}
+@media(max-width:700px){.sa093 .sa-stage,.sa093 [data-page-frame]:has(:is(.sa-teach,.sa-practice)){--sa-chart:none}}
+.sa093 :is(.sa-teach,.sa-practice)::before{mix-blend-mode:normal;filter:contrast(1.08);background-color:#ffdb8f}
+.sa093 :is(.sa-teach,.sa-practice)::before{background-color:transparent;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .69 0 0 0 0 .41 1.35 0 0 0 -.14'/%3E%3C/filter%3E%3C/svg%3E#ink")}
+
+.sa093.sa-no-notes{--sa-chart:none}

@@ -1,0 +1,45 @@
+/* 0.9.9  Display lettering. Keep editor, prose, numbers and math independent. */
+.sa093 {
+ --sa-pen:Georgia,"STKaiti","华文楷体",KaiTi,"楷体",var(--sa-song);
+ --sa-brush:Georgia,"STXingkai","华文行楷",var(--sa-pen);
+}
+.sa093 .sa-stage .sa-with>.text-lg,.sa093 :is(.sa-teach,.sa-practice)>h3{
+ position:relative;transform:none;font:normal clamp(21px,2.9vh,25px)/1.4 var(--sa-brush);
+ letter-spacing:.095em;color:#e6c58b;text-wrap:balance
+}
+.sa093 .sa-stage .sa-with>.text-lg::after,.sa093 :is(.sa-teach,.sa-practice)>h3::after{
+ transform:none;font:italic 13px/1.65 Georgia,serif;letter-spacing:.035em;color:#c4a975
+}
+.sa093 .sa-stage .sa-with>.text-lg::before,.sa093 :is(.sa-teach,.sa-practice)>h3::before{top:.7em}
+.sa093 .sa-stage .sa-with>.max-w-sm,.sa093 :is(.sa-teach,.sa-practice)>p{
+ font:16px/1.55 var(--sa-pen);letter-spacing:.025em;text-wrap:balance;color:#d2cbba;
+ max-width:min(100%,31em);margin-inline:auto
+}
+.sa093 .sidebar-motion .lh-lights-gutter a[href="/"].lh-no-drag::after{
+ font:normal 15px/1.48 Georgia,"STXingkai","华文行楷",KaiTi,serif;letter-spacing:.018em;color:#dfc18a
+}
+.sa093 .sidebar-motion :is(div,nav):has(>[data-testid=new-session])>:is(button,a),
+.sa093 .sidebar-motion :is([data-testid=settings-entry],.sa-reading-button){
+ font:normal 16px/21px var(--sa-pen);letter-spacing:.035em
+}
+.sa093 .sidebar-motion [data-testid=session-list]:not(:has([data-testid=session-rows])) .px-4.py-4.text-xs.text-muted-foreground{
+ font:16px/1.6 var(--sa-pen);color:#c8beac
+}
+.sa093 [data-testid=composer] textarea::placeholder,.sa093 textarea[data-testid=composer]::placeholder{
+ font:normal 17px/1.45 var(--sa-pen);color:#beb6a5;opacity:1;letter-spacing:.02em
+}
+.sa093 [data-testid=setup-cta]{font:15px/1.5 var(--sa-pen);color:#dbbd85}
+.sa093 #sa-reading strong{font:normal 20px/1.4 var(--sa-brush)}
+.sa093 :is([data-transcript-row],.lh-session-notes,.fc-root,[role=dialog],[role=alertdialog]){--sa-song:Georgia,"STKaiti","华文楷体",KaiTi,serif}
+.sa093 .fc-root .fc-dashboard-heading{font:normal 18px/1.45 var(--sa-pen)}
+.sa093 .fc-root .fc-chart h3{font:normal 16px/1.45 var(--sa-pen)}
+.sa093 .fc-root .fc-chart-caption{color:#c2b9aa}
+@media(max-height:590px),(max-width:460px){
+ .sa093 .sa-stage .sa-with>.max-w-sm,.sa093 :is(.sa-teach,.sa-practice)>p{font-size:15px}
+ .sa093 .sa-stage .sa-with>.text-lg,.sa093 :is(.sa-teach,.sa-practice)>h3{font-size:21px}
+}
+
+.sa093 :is([data-testid=composer],[data-testid=practice-dock]) [contenteditable][data-placeholder][data-empty=true]::before{
+ font-family:var(--sa-pen);font-size:17px;color:#c4baa6;
+ letter-spacing:.02em;opacity:1
+}

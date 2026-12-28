@@ -1,0 +1,56 @@
+/* Sidebar: apply only to the column that owns the host navigation. */
+.sa093 .sidebar-motion>.flex:has([data-testid=session-list]){
+ background:TEXTURE center/190px repeat,linear-gradient(90deg,#191919,#1d1c1b 94%,#151514);
+ border-right:1px solid #574932;
+ --muted-foreground:#bbb6ad;
+}
+.sa093 .sidebar-motion .lh-lights-gutter{
+ padding:18px 16px 19px;margin-bottom:5px;
+ background:linear-gradient(90deg,transparent,#705935 25%,#705935 75%,transparent) bottom center/100% 1px no-repeat
+}
+.sa093 .sidebar-motion .lh-lights-gutter a[href="/"].lh-no-drag::after{
+ font:italic 14px/1.45 Georgia,SimSun,serif;letter-spacing:.04em;color:#d6b87e
+}
+.sa093 .sidebar-motion .lh-lights-gutter a[href="/"]>svg{width:32px;height:32px}
+.sa093 .sidebar-motion div:has(>[data-testid=new-session])>button{
+ padding-inline:12px;min-height:39px;gap:12px;letter-spacing:.06em;border-radius:4px
+}
+.sa093 .sidebar-motion div:has(>[data-testid=new-session])>button svg{width:19px!important;height:19px!important}
+.sa093:has(.sa-teach) .sidebar-motion [data-testid=new-session],
+.sa093:has(.sa-practice) .sidebar-motion [data-testid=new-session-practice],
+.sa093:has([data-testid=home-mode-teach].bg-accent) .sidebar-motion [data-testid=new-session],
+.sa093:has([data-testid=home-mode-practice].bg-accent) .sidebar-motion [data-testid=new-session-practice]{
+ background:linear-gradient(90deg,#403425,#a68a5210);color:#edce91;box-shadow:inset 2px 0 #bd9b5f
+}
+.sa093 .sidebar-motion div.mx-3:has([data-testid=session-search]){
+ border-top:1px solid #4b4031;padding-top:14px;margin-top:8px
+}
+.sa093 .sidebar-motion [data-testid=session-search]{
+ background:#11121480;border-color:#544935!important;border-radius:6px!important;height:32px
+}
+.sa093 .sidebar-motion [data-testid=session-search]:focus{border-color:#bd9b5f!important}
+.sa093 [data-testid=session-kind-filter]{background:none;border:none;padding:0;gap:4px}
+.sa093 [data-testid=session-kind-filter] button{
+ background:transparent;border-radius:0;font:13px/1.6 var(--sa-ui);
+ color:#bcb5a9;padding:5px 0;border-bottom:1px solid transparent
+}
+.sa093 [data-testid=session-kind-filter] button:hover{color:#e8d1a1}
+.sa093 [data-testid=session-kind-filter] button.bg-accent{border-color:#c5a66a;color:#e4c58b}
+.sa093 .sidebar-motion [data-testid=session-list]{border-color:#41392e}
+.sa093 .sidebar-motion:has([data-testid=session-search]:placeholder-shown) [data-testid=session-list]:not(:has([data-testid=session-rows])) .px-4.py-4.text-xs.text-muted-foreground{
+ text-align:center;color:#b9b1a2;letter-spacing:.05em;font:14px/1.7 var(--sa-song);padding-top:clamp(12px,6vh,66px)
+}
+.sa093 .sidebar-motion:has([data-testid=session-search]:placeholder-shown) [data-testid=session-list]:not(:has([data-testid=session-rows])) .px-4.py-4.text-xs.text-muted-foreground::before{
+ content:"";display:block;width:min(136px,17vh);aspect-ratio:192/148;margin:0 auto 13px;background:QUILL center/contain no-repeat;opacity:.65;pointer-events:none
+}
+.sa093 .sidebar-motion :is([data-testid=settings-entry],.sa-reading-button){
+ gap:12px;padding:7px 12px;min-height:34px;color:#d5c9b3;font-size:14px;letter-spacing:.04em
+}
+.sa093 .sidebar-motion :is([data-testid=settings-entry],.sa-reading-button) svg{color:#c5a66a;width:18px;height:18px}
+.sa093 .sidebar-motion .sa-reading-button:hover{background:#a68a5226;box-shadow:inset 2px 0 var(--sa-antique)}
+@media(max-height:710px){
+ .sa093 .sidebar-motion .lh-lights-gutter{padding-block:10px;margin:0}
+ .sa093 .sidebar-motion div:has(>[data-testid=new-session])>button{min-height:30px;padding-block:4px}
+ .sa093 .sidebar-motion [data-testid=session-list] .px-4.py-4::before{display:none!important}
+ .sa093 .sidebar-motion [data-testid=session-list] .px-4.py-4{padding-top:6px!important}
+}
